@@ -1973,11 +1973,16 @@ class InputModel {
   /// scroll deltas that are independent of cursor position. Games and 3D applications
   /// handle scroll events the same way regardless of mouse mode.
   void onPointerSignalImage(PointerSignalEvent e) {
+    // Diagnostic probe for https://github.com/rustdesk/rustdesk/issues/7336
+    debugPrint(
+        'rustdesk-wheel: onPointerSignal ${e.runtimeType} kind=${e.kind} buttons=${e.buttons}');
     if (isViewOnly) return;
     if (isViewCamera) return;
     if (e is PointerScrollEvent) {
       final rawDx = e.scrollDelta.dx;
       final rawDy = e.scrollDelta.dy;
+      debugPrint(
+          'rustdesk-wheel: PointerScrollEvent dx=$rawDx dy=$rawDy');
       final dominantDelta = rawDx.abs() > rawDy.abs() ? rawDx.abs() : rawDy.abs();
       final isSmooth = dominantDelta < 1;
       final nowUs = DateTime.now().microsecondsSinceEpoch;

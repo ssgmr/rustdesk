@@ -53,6 +53,20 @@ class MainActivity : FlutterActivity() {
             get() = _rdClipboardManager;
     }
 
+    // Diagnostic probe for https://github.com/rustdesk/rustdesk/issues/7336
+    // Logs whether bluetooth mouse wheel events reach the native activity at all.
+    override fun onGenericMotionEvent(event: android.view.MotionEvent?): Boolean {
+        if (event?.action == android.view.MotionEvent.ACTION_SCROLL) {
+            val vScroll = event.getAxisValue(android.view.MotionEvent.AXIS_VSCROLL)
+            val hScroll = event.getAxisValue(android.view.MotionEvent.AXIS_HSCROLL)
+            Log.d(
+                "rustdesk-wheel",
+                "native ACTION_SCROLL v=$vScroll h=$hScroll src=0x${Integer.toHexString(event.source)}"
+            )
+        }
+        return super.onGenericMotionEvent(event)
+    }
+
     private val channelTag = "mChannel"
     private val logTag = "mMainActivity"
     private var mainService: MainService? = null
