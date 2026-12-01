@@ -61,10 +61,24 @@ class MainActivity : FlutterActivity() {
             val hScroll = event.getAxisValue(android.view.MotionEvent.AXIS_HSCROLL)
             Log.d(
                 "rustdesk-wheel",
-                "native ACTION_SCROLL v=$vScroll h=$hScroll src=0x${Integer.toHexString(event.source)}"
+                "native(unconsumed) ACTION_SCROLL v=$vScroll h=$hScroll src=0x${Integer.toHexString(event.source)}"
             )
         }
         return super.onGenericMotionEvent(event)
+    }
+
+    // Second probe: fires for ALL generic motion events BEFORE the view
+    // hierarchy (incl. FlutterView) gets a chance to consume them.
+    override fun dispatchGenericMotionEvent(event: android.view.MotionEvent?): Boolean {
+        if (event?.action == android.view.MotionEvent.ACTION_SCROLL) {
+            val vScroll = event.getAxisValue(android.view.MotionEvent.AXIS_VSCROLL)
+            val scrollAxis = event.getAxisValue(android.view.MotionEvent.AXIS_SCROLL)
+            Log.d(
+                "rustdesk-wheel",
+                "dispatch ACTION_SCROLL v=$vScroll scroll=$scrollAxis src=0x${Integer.toHexString(event.source)}"
+            )
+        }
+        return super.dispatchGenericMotionEvent(event)
     }
 
     private val channelTag = "mChannel"
